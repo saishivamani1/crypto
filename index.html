@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoViz — Cryptography Visualizer</title>
+  <meta name="description" content="Interactive cryptography visualizer dashboard for Caesar Cipher, RSA, Diffie-Hellman, AES, SHA-512, Digital Signature, and SSL Handshake." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <span class="logo-text">CryptoViz</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-section="caesar" id="nav-caesar">
+        <span class="nav-icon">🔤</span>
+        <span class="nav-label">Caesar Cipher</span>
+      </button>
+      <button class="nav-item" data-section="rsa" id="nav-rsa">
+        <span class="nav-icon">🔑</span>
+        <span class="nav-label">RSA</span>
+      </button>
+      <button class="nav-item" data-section="dh" id="nav-dh">
+        <span class="nav-icon">🤝</span>
+        <span class="nav-label">Diffie-Hellman</span>
+      </button>
+      <button class="nav-item" data-section="aes" id="nav-aes">
+        <span class="nav-icon">🔒</span>
+        <span class="nav-label">AES</span>
+      </button>
+      <button class="nav-item" data-section="sha" id="nav-sha">
+        <span class="nav-icon">#️⃣</span>
+        <span class="nav-label">SHA-512</span>
+      </button>
+      <button class="nav-item" data-section="sig" id="nav-sig">
+        <span class="nav-icon">✍️</span>
+        <span class="nav-label">Digital Signature</span>
+      </button>
+      <button class="nav-item" data-section="ssl" id="nav-ssl">
+        <span class="nav-icon">🌐</span>
+        <span class="nav-label">SSL Handshake</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <span>Backend: Connected</span>
+    </div>
+  </aside>
+
+  <!-- ===== MOBILE HEADER ===== -->
+  <header class="mobile-header">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="mobile-logo">CryptoViz</span>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- Loading Spinner -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <p>Processing…</p>
+    </div>
+
+    <!-- ========== CAESAR CIPHER ========== -->
+    <section class="section active" id="section-caesar">
+      <div class="section-header">
+        <h1 class="section-title">🔤 Caesar Cipher</h1>
+        <p class="section-desc">Classic substitution cipher — each letter is shifted by a fixed number.</p>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="caesarText">Plaintext</label>
+          <input type="text" id="caesarText" placeholder="Type your message…" value="HELLO WORLD" />
+        </div>
+        <div class="form-group">
+          <label for="caesarShift">Shift: <span id="shiftValue" class="badge">3</span></label>
+          <input type="range" id="caesarShift" min="1" max="25" value="3" class="slider" />
+        </div>
+        <button class="btn btn-primary" id="caesarBtn">
+          <span>Encrypt / Decrypt</span>
+          <span class="btn-icon">⚡</span>
+        </button>
+      </div>
+
+      <div class="results-grid" id="caesarResults" style="display:none;">
+        <div class="result-card">
+          <div class="result-label">🔒 Encrypted</div>
+          <div class="result-value mono" id="caesarEncrypted"></div>
+          <button class="copy-btn" data-target="caesarEncrypted">Copy</button>
+        </div>
+        <div class="result-card">
+          <div class="result-label">🔓 Decrypted</div>
+          <div class="result-value mono" id="caesarDecrypted"></div>
+          <button class="copy-btn" data-target="caesarDecrypted">Copy</button>
+        </div>
+      </div>
+
+      <!-- Visual transformation -->
+      <div class="visual-card" id="caesarVisual" style="display:none;">
+        <div class="visual-title">Character Transformation</div>
+        <div class="char-grid" id="caesarCharGrid"></div>
+      </div>
+    </section>
+
+    <!-- ========== RSA ========== -->
+    <section class="section" id="section-rsa">
+      <div class="section-header">
+        <h1 class="section-title">🔑 RSA Encryption</h1>
+        <p class="section-desc">Asymmetric encryption using public/private key pairs.</p>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-primary" id="rsaGenerateBtn">
+          <span>Generate Keys</span>
+          <span class="btn-icon">🔧</span>
+        </button>
+      </div>
+
+      <div class="rsa-keys-grid" id="rsaKeysGrid" style="display:none;">
+        <div class="result-card key-card">
+          <div class="result-label">🔓 Public Key</div>
+          <div class="key-box mono" id="rsaPublicKey"></div>
+          <button class="copy-btn" data-target="rsaPublicKey">Copy</button>
+        </div>
+        <div class="result-card key-card">
+          <div class="result-label">🔒 Private Key</div>
+          <div class="key-box mono" id="rsaPrivateKey"></div>
+          <button class="copy-btn" data-target="rsaPrivateKey">Copy</button>
+        </div>
+      </div>
+
+      <div class="card" id="rsaEncryptCard" style="display:none;">
+        <div class="form-group">
+          <label for="rsaMessage">Message to Encrypt</label>
+          <input type="text" id="rsaMessage" placeholder="Enter plaintext…" value="Secret Message" />
+        </div>
+        <button class="btn btn-secondary" id="rsaEncryptBtn">
+          <span>Encrypt</span><span class="btn-icon">🔒</span>
+        </button>
+      </div>
+
+      <div class="result-card" id="rsaCipherCard" style="display:none;">
+        <div class="result-label">🔐 Ciphertext</div>
+        <div class="cipher-box mono" id="rsaCiphertext"></div>
+        <button class="copy-btn" data-target="rsaCiphertext">Copy</button>
+        <button class="btn btn-accent mt" id="rsaDecryptBtn">
+          <span>Decrypt</span><span class="btn-icon">🔓</span>
+        </button>
+      </div>
+
+      <div class="result-card" id="rsaDecryptedCard" style="display:none;">
+        <div class="result-label">✅ Decrypted Message</div>
+        <div class="result-value mono highlight-green" id="rsaDecrypted"></div>
+        <button class="copy-btn" data-target="rsaDecrypted">Copy</button>
+      </div>
+    </section>
+
+    <!-- ========== DIFFIE-HELLMAN ========== -->
+    <section class="section" id="section-dh">
+      <div class="section-header">
+        <h1 class="section-title">🤝 Diffie-Hellman Key Exchange</h1>
+        <p class="section-desc">Securely establish a shared secret over an insecure channel.</p>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-primary" id="dhBtn">
+          <span>Generate Shared Key</span>
+          <span class="btn-icon">🔄</span>
+        </button>
+      </div>
+
+      <div class="dh-visual" id="dhVisual" style="display:none;">
+        <!-- Shared params -->
+        <div class="dh-params">
+          <div class="param-chip">p = <span id="dhP" class="mono"></span></div>
+          <div class="param-chip">g = <span id="dhG" class="mono"></span></div>
+        </div>
+
+        <!-- Alice <-> Bob animation -->
+        <div class="dh-exchange">
+          <div class="dh-party alice">
+            <div class="party-avatar">👩</div>
+            <div class="party-name">Alice</div>
+            <div class="party-key">Private: <span id="alicePriv" class="mono badge"></span></div>
+            <div class="party-key">Public: <span id="alicePub" class="mono badge badge-blue"></span></div>
+          </div>
+
+          <div class="dh-arrows">
+            <div class="arrow-wrap">
+              <div class="arrow-label">Public Key →</div>
+              <div class="arrow right-arrow" id="arrowRight"></div>
+            </div>
+            <div class="shared-zone">
+              <div class="shared-label">🔐 Shared Secret</div>
+              <div class="shared-value mono" id="dhShared"></div>
+            </div>
+            <div class="arrow-wrap">
+              <div class="arrow-label">← Public Key</div>
+              <div class="arrow left-arrow" id="arrowLeft"></div>
+            </div>
+          </div>
+
+          <div class="dh-party bob">
+            <div class="party-avatar">👨</div>
+            <div class="party-name">Bob</div>
+            <div class="party-key">Private: <span id="bobPriv" class="mono badge"></span></div>
+            <div class="party-key">Public: <span id="bobPub" class="mono badge badge-purple"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== AES ========== -->
+    <section class="section" id="section-aes">
+      <div class="section-header">
+        <h1 class="section-title">🔒 AES Encryption</h1>
+        <p class="section-desc">Advanced Encryption Standard — symmetric block cipher.</p>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="aesMessage">Message</label>
+          <input type="text" id="aesMessage" placeholder="Enter your message…" value="Hello World" />
+        </div>
+        <button class="btn btn-primary" id="aesBtn">
+          <span>Encrypt with AES</span><span class="btn-icon">🔐</span>
+        </button>
+      </div>
+
+      <div class="aes-results" id="aesResults" style="display:none;">
+        <div class="result-card">
+          <div class="result-label">🗝️ Random Key</div>
+          <div class="aes-key-box mono" id="aesKey"></div>
+          <button class="copy-btn" data-target="aesKey">Copy</button>
+        </div>
+        <div class="result-card">
+          <div class="result-label">🔒 Ciphertext</div>
+          <div class="cipher-box mono" id="aesCipher"></div>
+          <button class="copy-btn" data-target="aesCipher">Copy</button>
+        </div>
+        <div class="result-card">
+          <div class="result-label">✅ Decrypted</div>
+          <div class="result-value mono highlight-green" id="aesDecrypted"></div>
+          <button class="copy-btn" data-target="aesDecrypted">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SHA-512 ========== -->
+    <section class="section" id="section-sha">
+      <div class="section-header">
+        <h1 class="section-title">#️⃣ SHA-512 Hash</h1>
+        <p class="section-desc">Cryptographic hash function producing a 512-bit digest.</p>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="shaMessage">Message</label>
+          <input type="text" id="shaMessage" placeholder="Type something to hash…" value="Hello" />
+        </div>
+        <button class="btn btn-primary" id="shaBtn">
+          <span>Compute Hash</span><span class="btn-icon">⚙️</span>
+        </button>
+      </div>
+
+      <div class="result-card" id="shaResult" style="display:none;">
+        <div class="result-label">🔵 SHA-512 Hash <span class="badge">128 chars</span></div>
+        <div class="hash-display mono" id="shaHash"></div>
+        <button class="copy-btn" data-target="shaHash">Copy</button>
+      </div>
+
+      <div class="avalanche-card" id="avalancheCard" style="display:none;">
+        <div class="avalanche-title">⚡ Avalanche Effect — Change one character to see how much the hash changes</div>
+        <div class="avalanche-bars" id="avalancheBars"></div>
+      </div>
+    </section>
+
+    <!-- ========== DIGITAL SIGNATURE ========== -->
+    <section class="section" id="section-sig">
+      <div class="section-header">
+        <h1 class="section-title">✍️ Digital Signature</h1>
+        <p class="section-desc">Sign and verify messages using asymmetric cryptography.</p>
+      </div>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="sigMessage">Message</label>
+          <input type="text" id="sigMessage" placeholder="Enter message to sign…" value="Hello" />
+        </div>
+        <button class="btn btn-primary" id="sigBtn">
+          <span>Sign Message</span><span class="btn-icon">✍️</span>
+        </button>
+      </div>
+
+      <div class="sig-results" id="sigResults" style="display:none;">
+        <div class="result-card">
+          <div class="result-label">🖊️ Digital Signature</div>
+          <div class="sig-box mono" id="sigValue"></div>
+          <button class="copy-btn" data-target="sigValue">Copy</button>
+        </div>
+        <div class="result-card verify-card" id="verifyCard">
+          <div class="result-label">✅ Verification Status</div>
+          <div class="verify-badge" id="verifyStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== SSL HANDSHAKE ========== -->
+    <section class="section" id="section-ssl">
+      <div class="section-header">
+        <h1 class="section-title">🌐 SSL Handshake Simulation</h1>
+        <p class="section-desc">Watch the TLS/SSL handshake process step by step.</p>
+      </div>
+
+      <div class="card">
+        <button class="btn btn-primary" id="sslBtn">
+          <span>Simulate Handshake</span><span class="btn-icon">🔗</span>
+        </button>
+      </div>
+
+      <div class="ssl-timeline" id="sslTimeline" style="display:none;">
+        <div class="ssl-parties">
+          <div class="ssl-party">💻 Client</div>
+          <div class="ssl-party">🖥️ Server</div>
+        </div>
+        <div class="ssl-steps" id="sslSteps"></div>
+        <div class="ssl-secure" id="sslSecure" style="display:none;">
+          <div class="secure-badge">🔐 Secure Channel Established</div>
+        </div>
+      </div>
+
+      <!-- Backend SSL data display -->
+      <div class="ssl-data-grid" id="sslDataGrid" style="display:none;"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
